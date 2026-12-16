@@ -66,7 +66,10 @@ Work on one change at a time:
 3. After the merge, make sure the branch is deleted and update `master`.
 4. Only then start the next change.
 
-Documentation is the exception. Collect changes to `CLAUDE.md`, `README.md` and other docs on the `docs` branch, alongside the code work. Don't open a PR from `docs` until the owner asks for it.
+Documentation goes in one of two places:
+
+- **Docs for a code change**, such as `README.md` or `CLAUDE.md` lines it makes wrong, go in the same PR as the code.
+- **General docs** not tied to a code change collect on the `docs` branch. Don't open a PR from `docs` until the owner asks for it.
 
 ## Conventions
 
