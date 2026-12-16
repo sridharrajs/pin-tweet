@@ -58,15 +58,6 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 - `testEnv.js` sets the fake environment for Jest. Add variables there when a test needs them.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.
 
-## Known issues
-
-Remove entries as they are fixed.
-
-- Pinboard can return HTTP 200 with a failure in `result_code`. `addUrl()` doesn't check it, so a failed save still removes the like or bookmark.
-- `pinToots()` doesn't catch a failed `fetchBookmark()`. The unhandled rejection ends the whole process, including when Mastodon isn't configured.
-- `index.js` sets `NODE_TLS_REJECT_UNAUTHORIZED = 0`, which turns off certificate checks for every request. Don't copy this pattern.
-- `listLikes()` doesn't request `entities` or `author_id`, so tagging by linked URL doesn't run and the author falls back to `twitter`.
-
 ## Conventions
 
 - CommonJS, two-space indent, single quotes, semicolons
