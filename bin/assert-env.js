@@ -4,13 +4,6 @@ const chalk = require('chalk');
 const fs = require('fs');
 
 const ATTRIBUTES = {
-  twitter: [
-    'TWITTER_CONSUMER_KEY',
-    'TWITTER_CONSUMER_SECRET',
-    'TWITTER_ACCESS_TOKEN_KEY',
-    'TWITTER_ACCESS_TOKEN_KEY_SECRET',
-    'TWITTER_ID',
-  ],
   pinboard: ['PINBOARD_API_TOKEN'],
   telegram: [
     'TELEGRAM_BOT_TOKEN',

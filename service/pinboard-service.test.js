@@ -4,20 +4,19 @@ const { removeTrackers } = require('../utils')
 jest.mock('../utils')
 
 const articleURL = 'https://example.org';
-const entities = [];
 
 describe('getAddBookmarkEndpoint()', () => {
   it('should return full URL for happy path', () => {
     const title = 'sample';
     removeTrackers.mockReturnValueOnce(articleURL)
-    const addBookmarkEndpoint = getAddBookmarkEndpoint({ articleURL, title, entities })
+    const addBookmarkEndpoint = getAddBookmarkEndpoint({ articleURL, title })
     const encodedURIArticleURL = encodeURIComponent(articleURL)
     expect(addBookmarkEndpoint).toEqual(`https://api.pinboard.in/v1/posts/add?format=json&auth_token=PINBOARD_TOKEN_HERE&url=${encodedURIArticleURL}&description=${title}`);
   })
   it('should return URL with tags if applicable', () => {
     removeTrackers.mockReturnValueOnce(articleURL)
     const title = 'some javascript article'
-    const addBookmarkEndpoint = getAddBookmarkEndpoint({ articleURL, title, entities })
+    const addBookmarkEndpoint = getAddBookmarkEndpoint({ articleURL, title })
     const queryParams = [
       'format=json',
       `auth_token=PINBOARD_TOKEN_HERE`,
