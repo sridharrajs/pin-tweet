@@ -57,6 +57,17 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 - `testEnv.js` sets the fake environment for Jest. Add variables there when a test needs them.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.
 
+## Workflow
+
+Work on one change at a time:
+
+1. Create a new branch from the latest `master`. Never commit to `master` directly.
+2. Open a PR and stop. The owner reviews and merges it.
+3. After the merge, make sure the branch is deleted and update `master`.
+4. Only then start the next change.
+
+Documentation is the exception. Collect changes to `CLAUDE.md`, `README.md` and other docs on the `docs` branch, alongside the code work. Don't open a PR from `docs` until the owner asks for it.
+
 ## Conventions
 
 - CommonJS, two-space indent, single quotes, semicolons
