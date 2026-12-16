@@ -1,6 +1,6 @@
 # Pin-tweet
 
-This is a cron job that moves your favourited tweets to your [pinboard account](https://pinboard.in/)
+A Telegram bot that saves the links you send it to your [Pinboard account](https://pinboard.in/).
 
 ### Uses
 
@@ -8,7 +8,7 @@ This is a cron job that moves your favourited tweets to your [pinboard account](
 
 ### Installation
 
-   1. Generate your [Twitter API](https://developer.twitter.com/en/docs/basics/authentication/guides/access-tokens.html) and [Pinboard API](https://pinboard.in/settings/password) credentials.
+   1. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and copy its token. Get your [Pinboard API token](https://pinboard.in/settings/password).
    
    2. Create a `.env` file by referencing `.env.sample` file and paste in your keys.
    

@@ -4,12 +4,9 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-A long-running Node.js process that saves links to [Pinboard](https://pinboard.in) from two sources:
+A long-running Node.js process that runs a Telegram bot. The owner sends the bot a message with links in it, and the bot saves each link to [Pinboard](https://pinboard.in) and replies with the result.
 
-- **Twitter likes**: polled every 30 minutes, saved, then unliked
-- **Telegram bot**: links messaged to the bot by the owner, saved straight away
-
-There is no database. Unliking a tweet is how an item is marked as done, so **never unlike it until Pinboard has confirmed the save**.
+There is no database. **Only tell the owner a link was saved once Pinboard has confirmed it.**
 
 ## Commands
 
@@ -29,18 +26,18 @@ npm run deploy                        # starts the app under pm2
 
 There is no linter, build step or CI. `package.json` targets Node 16.
 
-`npm start` and `npm run dev` act on real accounts: they unlike tweets and reply on Telegram. Don't run them to check a change; write a test with the network calls mocked.
+`npm start` and `npm run dev` act on real accounts: they save to Pinboard and reply on Telegram. Don't run them to check a change; write a test with the network calls mocked.
 
 ## Layout
 
-- `index.js`: entry point. Checks config, schedules the cron job, starts the Telegram bot
+- `index.js`: entry point. Checks config, then starts the Telegram bot
 - `cli.js`: one-off bulk import. URLs go in the hardcoded `urls` array
 - `bin/assert-env.js`: startup checks for `.env`, `rules.json` and required variables
-- `service/pinboard-service.js`: `addUrl()`, the single path every source uses to save a link
+- `service/pinboard-service.js`: `addUrl()`, the single path for saving a link
 - `service/tagging-service.js`: works out tags from the rules
-- `service/{twitter,telegram-bot}-service.js`: one client per source
+- `service/telegram-bot-service.js`: handles messages. Only `TELEGRAM_USER_NAME` can use the bot
 - `service/crawler-service.js`: fetches page titles, used only by `cli.js`
-- `utils/`: URL cleaning, time formatting. Import from `utils`, not the individual files
+- `utils/`: URL cleaning. Import from `utils`, not the individual files
 - `docs/`: sample API payloads and a Pinboard Postman collection
 
 ## Configuration
