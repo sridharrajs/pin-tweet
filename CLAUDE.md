@@ -4,13 +4,12 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-A long-running Node.js process that saves links to [Pinboard](https://pinboard.in) from three sources:
+A long-running Node.js process that saves links to [Pinboard](https://pinboard.in) from two sources:
 
 - **Twitter likes**: polled every 30 minutes, saved, then unliked
-- **Mastodon bookmarks**: polled every 30 minutes, saved, then unbookmarked
 - **Telegram bot**: links messaged to the bot by the owner, saved straight away
 
-There is no database. Removing the like or bookmark is how an item is marked as done, so **never remove it at the source until Pinboard has confirmed the save**.
+There is no database. Unliking a tweet is how an item is marked as done, so **never unlike it until Pinboard has confirmed the save**.
 
 ## Commands
 
@@ -30,7 +29,7 @@ npm run deploy                        # starts the app under pm2
 
 There is no linter, build step or CI. `package.json` targets Node 16.
 
-`npm start` and `npm run dev` act on real accounts: they unlike tweets, remove bookmarks and reply on Telegram. Don't run them to check a change; write a test with the network calls mocked.
+`npm start` and `npm run dev` act on real accounts: they unlike tweets and reply on Telegram. Don't run them to check a change; write a test with the network calls mocked.
 
 ## Layout
 
@@ -39,16 +38,16 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 - `bin/assert-env.js`: startup checks for `.env`, `rules.json` and required variables
 - `service/pinboard-service.js`: `addUrl()`, the single path every source uses to save a link
 - `service/tagging-service.js`: works out tags from the rules
-- `service/{twitter,mastodon,telegram-bot}-service.js`: one client per source
+- `service/{twitter,telegram-bot}-service.js`: one client per source
 - `service/crawler-service.js`: fetches page titles, used only by `cli.js`
-- `utils/`: URL cleaning, HTML stripping, time formatting. Import from `utils`, not the individual files
+- `utils/`: URL cleaning, time formatting. Import from `utils`, not the individual files
 - `docs/`: sample API payloads and a Pinboard Postman collection
 
 ## Configuration
 
 - `.env` holds credentials and `rules.json` holds personal rules. Both are gitignored; never commit them. Update `.env.sample` or `rules.sample.json` when adding a setting.
 - `rules.json` has two keys: `trackers` (query parameters to strip from URLs) and `text` (pattern to tag). Patterns are case-insensitive **regular expressions** matched against the title and URL, so `.` matches any character.
-- New required variables also go in `ATTRIBUTES` in `bin/assert-env.js`. Mastodon's are not checked there at present.
+- New required variables also go in `ATTRIBUTES` in `bin/assert-env.js`.
 
 ## Things to know
 
