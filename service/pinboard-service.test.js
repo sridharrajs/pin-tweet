@@ -1,6 +1,8 @@
-const { getAddBookmarkEndpoint } = require('./pinboard-service')
+const axios = require('axios');
+const { addUrl, getAddBookmarkEndpoint } = require('./pinboard-service')
 const { removeTrackers } = require('../utils')
 
+jest.mock('axios')
 jest.mock('../utils')
 
 const articleURL = 'https://example.org';
@@ -26,4 +28,20 @@ describe('getAddBookmarkEndpoint()', () => {
     ]
     expect(addBookmarkEndpoint).toEqual(`https://api.pinboard.in/v1/posts/add?${queryParams.join('&')}`);
   })
+});
+
+describe('addUrl()', () => {
+  beforeEach(() => {
+    removeTrackers.mockReturnValueOnce(articleURL);
+  });
+
+  it('should resolve when Pinboard confirms the save', async () => {
+    axios.post.mockResolvedValueOnce({ status: 200, data: { result_code: 'done' } });
+    await expect(addUrl({ articleUrl: articleURL, title: 'sample' })).resolves.toEqual({ result_code: 'done' });
+  });
+
+  it('should reject when Pinboard returns 200 with a failure', async () => {
+    axios.post.mockResolvedValueOnce({ status: 200, data: { result_code: 'something went wrong' } });
+    await expect(addUrl({ articleUrl: articleURL, title: 'sample' })).rejects.toThrow('something went wrong');
+  });
 });

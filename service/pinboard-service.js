@@ -29,6 +29,11 @@ function addUrl({ articleUrl, title }) {
   const addBookmarkEndpoint = getAddBookmarkEndpoint({ articleUrl, title });
 
   return axios.post(addBookmarkEndpoint.toString()).then(res => {
+    // Pinboard can return HTTP 200 for a save that failed
+    const { result_code: resultCode } = res.data;
+    if (resultCode !== 'done') {
+      throw new Error(`Pinboard did not save the link: ${resultCode}`);
+    }
     return { ...res.data };
   });
 }
