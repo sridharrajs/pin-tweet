@@ -12,7 +12,7 @@ There is no database. **Only tell the owner a link was saved once Pinboard has c
 
 ```sh
 npm install
-cp rules.sample.json rules.json       # required, even for tests
+cp rules.sample.json rules.json       # required to run the app, not for tests
 cp .env.sample .env                   # required to run the app, not for tests
 
 npm test                              # all tests (Jest)
@@ -49,7 +49,7 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 
 - Services read `process.env` when they are first required, so `dotenv` must be loaded before them. Keep the require order in `index.js`.
 - Requiring `telegram-bot-service.js` starts polling Telegram immediately. Mock `node-telegram-bot-api` in tests.
-- `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. `jest.mock('../utils')` still loads the real module, so it does not avoid this.
+- `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. Jest is configured to load `rules.sample.json` instead, so changing the sample can break tests.
 - `testEnv.js` sets the fake environment for Jest. Add variables there when a test needs them.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.
 - `cheerio` is pinned because newer versions need Node 20.
