@@ -18,7 +18,10 @@
   "jest": {
     "setupFiles": [
       "<rootDir>/testEnv.js"
-    ]
+    ],
+    "moduleNameMapper": {
+      "/rules\\.json$": "<rootDir>/rules.sample.json"
+    }
   },
   "engines": {
     "node": "16"

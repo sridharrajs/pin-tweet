@@ -33,7 +33,8 @@ function listen() {
             reply_to_message_id: originalMessageId
           });
         }).catch((e) => {
-          console.log(e)
+          // the whole error holds the request URL, which has the Pinboard token
+          console.log(`Failed to save ${url}: ${e.message}`);
           bot.sendMessage(chatId, 'Failed ❌', {
             reply_to_message_id: originalMessageId
           });
