@@ -25,7 +25,7 @@ async function get(url, options = {}) {
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; pin-tweet; +https://github.com/sridharrajs/pin-tweet)' },
       maxContentLength: MAX_PAGE_BYTES,
       signal: controller.signal,
-      ...options
+      ...options,
     });
   } finally {
     clearTimeout(timer);

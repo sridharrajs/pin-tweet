@@ -5,7 +5,7 @@ const { trackers = [] } = require('../rules.json');
 function removeTrackers(url) {
   return normalizeUrl(url, {
     stripHash: true,
-    removeQueryParameters: trackers
+    removeQueryParameters: trackers,
   });
 }
 

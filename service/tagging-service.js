@@ -14,4 +14,4 @@ function getTags({ articleUrl, title }) {
   return tags;
 }
 
-module.exports = { getTags }
+module.exports = { getTags };

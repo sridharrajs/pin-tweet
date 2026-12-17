@@ -19,12 +19,15 @@ npm test                              # all tests (Jest)
 npx jest service/pinboard-service.test.js   # one file
 npx jest -t "happy path"              # by test name
 
+npm run lint                          # Biome: lint and formatting
+npm run lint:fix                      # apply safe fixes and format
+
 npm run dev                           # nodemon
 npm start                             # plain node
 npm run deploy                        # starts the app under pm2
 ```
 
-There is no linter, build step or CI. The app needs Node 26 or later; `.nvmrc` sets it for nvm.
+Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/workflows/checks.yml`) runs both on every PR. There is no build step. The app needs Node 26 or later; `.nvmrc` sets it for nvm.
 
 `npm start` and `npm run dev` act on real accounts: they save to Pinboard and reply on Telegram. Don't run them to check a change; write a test with the network calls mocked.
 
@@ -69,7 +72,7 @@ Documentation goes in one of two places:
 
 ## Conventions
 
-- CommonJS, two-space indent, single quotes, semicolons
+- CommonJS. Biome handles formatting (`biome.json`)
 - Tests sit next to the code as `*.test.js`
 - Commit and PR titles look like `fix(telegram): inform user when bookmarking fails`, using `feat`, `fix`, `tech`, `refactor` or `docs`
 - PRs are squash-merged into `master`

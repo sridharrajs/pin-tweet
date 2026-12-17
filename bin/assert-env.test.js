@@ -1,4 +1,4 @@
-const fs = require('fs');
+const fs = require('node:fs');
 const { assertAll } = require('./assert-env');
 
 const services = ['pinboard', 'telegram'];
@@ -34,9 +34,12 @@ describe('assertAll()', () => {
     expect(console.log.mock.calls[0][0]).toContain('Rules are not defined');
   });
 
-  it.each(['PINBOARD_API_TOKEN', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_USER_NAME'])('should stop and name %s when it is missing', (name) => {
-    delete process.env[name];
-    expect(() => assertAll({ dotenv: {}, services })).toThrow('exited');
-    expect(console.log.mock.calls[0][0]).toContain(name);
-  });
+  it.each(['PINBOARD_API_TOKEN', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_USER_NAME'])(
+    'should stop and name %s when it is missing',
+    (name) => {
+      delete process.env[name];
+      expect(() => assertAll({ dotenv: {}, services })).toThrow('exited');
+      expect(console.log.mock.calls[0][0]).toContain(name);
+    },
+  );
 });

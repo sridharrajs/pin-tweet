@@ -9,7 +9,13 @@ const bot = new TelegramBot(TELEGRAM_BOT_TOKEN, { polling: true });
 
 function listen() {
   bot.on('message', (msg) => {
-    const { message_id: originalMessageId, chat: { id: chatId }, from: { username }, entities = [], text } = msg;
+    const {
+      message_id: originalMessageId,
+      chat: { id: chatId },
+      from: { username },
+      entities = [],
+      text,
+    } = msg;
 
     // to restrict the Bot the accept the command
     // from the creator of the Bot
@@ -18,28 +24,30 @@ function listen() {
       return;
     }
 
-    const links = entities.filter(entity => entity.type === 'url')
+    const links = entities.filter((entity) => entity.type === 'url');
     if (links.length > 0) {
       for (const entity of links) {
         const { offset, length } = entity;
         const url = text.slice(offset, offset + length);
 
-        titleService.fetchTitle(url).then(async (pageTitle) => {
-          await pinboardService.addUrl({
-            articleUrl: url,
-            title: pageTitle || text
+        titleService
+          .fetchTitle(url)
+          .then(async (pageTitle) => {
+            await pinboardService.addUrl({
+              articleUrl: url,
+              title: pageTitle || text,
+            });
+            bot.sendMessage(chatId, `Added: ${pageTitle || url} ✅`, {
+              reply_to_message_id: originalMessageId,
+            });
+          })
+          .catch((e) => {
+            // the whole error holds the request URL, which has the Pinboard token
+            console.log(`Failed to save ${url}: ${e.message}`);
+            bot.sendMessage(chatId, 'Failed ❌', {
+              reply_to_message_id: originalMessageId,
+            });
           });
-          bot.sendMessage(chatId, `Added: ${pageTitle || url} ✅`, {
-            reply_to_message_id: originalMessageId
-          });
-        }).catch((e) => {
-          // the whole error holds the request URL, which has the Pinboard token
-          console.log(`Failed to save ${url}: ${e.message}`);
-          bot.sendMessage(chatId, 'Failed ❌', {
-            reply_to_message_id: originalMessageId
-          });
-        });
-
       }
       return;
     }
@@ -48,4 +56,4 @@ function listen() {
   });
 }
 
-module.exports = { listen }
+module.exports = { listen };

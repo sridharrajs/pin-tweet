@@ -9,7 +9,7 @@ describe('getTags()', () => {
     ['ignore case', { articleUrl, title: 'GraphQL basics' }, ['graphql']],
     ['return every matching tag', { articleUrl, title: 'react and graphql' }, ['react', 'graphql']],
     ['tag once when both title and URL match', { articleUrl: 'https://graphql.org', title: 'graphql' }, ['graphql']],
-    ['return nothing when no rule matches', { articleUrl, title: 'Gardening' }, []]
+    ['return nothing when no rule matches', { articleUrl, title: 'Gardening' }, []],
   ])('should %s', (_, article, expected) => {
     expect(getTags(article)).toEqual(expected);
   });
