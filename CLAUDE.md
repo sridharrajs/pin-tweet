@@ -31,12 +31,11 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 ## Layout
 
 - `index.js`: entry point. Checks config, then starts the Telegram bot
-- `cli.js`: one-off bulk import. URLs go in the hardcoded `urls` array
 - `bin/assert-env.js`: startup checks for `.env`, `rules.json` and required variables
 - `service/pinboard-service.js`: `addUrl()`, the single path for saving a link
 - `service/tagging-service.js`: works out tags from the rules
+- `service/title-service.js`: `fetchTitle()` gets the page title used for a bookmark. Tweets go through X's embed service. Returns an empty string instead of failing
 - `service/telegram-bot-service.js`: handles messages. Only `TELEGRAM_USER_NAME` can use the bot
-- `service/crawler-service.js`: fetches page titles, used only by `cli.js`
 - `utils/`: URL cleaning. Import from `utils`, not the individual files
 - `docs/`: sample API payloads and a Pinboard Postman collection
 
@@ -48,11 +47,12 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 
 ## Things to know
 
-- Services read `process.env` when they are first required, so `dotenv` must be loaded before them. Keep the require order in `index.js` and `cli.js`.
+- Services read `process.env` when they are first required, so `dotenv` must be loaded before them. Keep the require order in `index.js`.
 - Requiring `telegram-bot-service.js` starts polling Telegram immediately. Mock `node-telegram-bot-api` in tests.
 - `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. `jest.mock('../utils')` still loads the real module, so it does not avoid this.
 - `testEnv.js` sets the fake environment for Jest. Add variables there when a test needs them.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.
+- `cheerio` is pinned because newer versions need Node 20.
 
 ## Conventions
 
