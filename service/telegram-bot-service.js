@@ -3,6 +3,7 @@ const TelegramBot = require('node-telegram-bot-api');
 const { TELEGRAM_BOT_TOKEN, TELEGRAM_USER_NAME } = process.env;
 
 const pinboardService = require('./pinboard-service');
+const titleService = require('./title-service');
 
 const bot = new TelegramBot(TELEGRAM_BOT_TOKEN, { polling: true });
 
@@ -23,19 +24,17 @@ function listen() {
         const { offset, length } = entity;
         const url = text.slice(offset, offset + length);
 
-        pinboardService.addUrl({
-          articleUrl: url,
-          title: text
-        }).then((bookmark) => {
-          const msg =
-            bookmark?.tags?.length > 0
-              ? `bookmarked ✅ with - [${bookmark?.tags?.join(",")}] tags`
-              : `bookmarked ✅`;
-          bot.sendMessage(chatId, msg, {
+        titleService.fetchTitle(url).then(async (pageTitle) => {
+          await pinboardService.addUrl({
+            articleUrl: url,
+            title: pageTitle || text
+          });
+          bot.sendMessage(chatId, `Added: ${pageTitle || url} ✅`, {
             reply_to_message_id: originalMessageId
           });
         }).catch((e) => {
-          console.log(e)
+          // the whole error holds the request URL, which has the Pinboard token
+          console.log(`Failed to save ${url}: ${e.message}`);
           bot.sendMessage(chatId, 'Failed ❌', {
             reply_to_message_id: originalMessageId
           });

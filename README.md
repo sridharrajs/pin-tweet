@@ -1,6 +1,6 @@
 # Pin-tweet
 
-This is a cron job that moves your favourited tweets to your [pinboard account](https://pinboard.in/)
+A Telegram bot that saves the links you send it to your [Pinboard account](https://pinboard.in/), using each page's own title. If a page has no title, your message is used instead.
 
 ### Uses
 
@@ -8,7 +8,7 @@ This is a cron job that moves your favourited tweets to your [pinboard account](
 
 ### Installation
 
-   1. Generate your [Twitter API](https://developer.twitter.com/en/docs/basics/authentication/guides/access-tokens.html) and [Pinboard API](https://pinboard.in/settings/password) credentials.
+   1. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and copy its token. Get your [Pinboard API token](https://pinboard.in/settings/password).
    
    2. Create a `.env` file by referencing `.env.sample` file and paste in your keys.
    
@@ -41,6 +41,14 @@ If you want to deploy using [`pm2`](https://pm2.keymetrics.io/),
     npm run deploy
 
 If you want to deploy using any other node process managers, please modify the `deploy` script.
+
+#### Certificate errors
+
+If requests fail with `unable to get local issuer certificate`, Node doesn't trust the certificate it was sent. Node uses its own built-in list of CA certificates, so update Node first. If that doesn't help, for example behind a company proxy, point Node at the missing CA certificate when you start the app:
+
+    NODE_EXTRA_CA_CERTS=/path/to/ca.pem npm run deploy
+
+Node reads this setting at startup, so it has no effect in `.env`. Don't turn certificate checks off with `NODE_TLS_REJECT_UNAUTHORIZED`.
 
 ## Others
 
