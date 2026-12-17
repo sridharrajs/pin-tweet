@@ -54,6 +54,20 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.
 - `cheerio` is pinned because newer versions need Node 20.
 
+## Workflow
+
+Work on one change at a time:
+
+1. Create a new branch from the latest `master`. Never commit to `master` directly.
+2. Open a PR and stop. The owner reviews and merges it.
+3. After the merge, make sure the branch is deleted and update `master`.
+4. Only then start the next change.
+
+Documentation goes in one of two places:
+
+- **Docs for a code change**, such as `README.md` or `CLAUDE.md` lines it makes wrong, go in the same PR as the code.
+- **General docs** not tied to a code change collect on the `docs` branch. Don't open a PR from `docs` until the owner asks for it.
+
 ## Conventions
 
 - CommonJS, two-space indent, single quotes, semicolons
