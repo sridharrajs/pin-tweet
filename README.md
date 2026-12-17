@@ -1,60 +1,108 @@
 # Pin-tweet
 
-A Telegram bot that saves the links you send it to your [Pinboard account](https://pinboard.in/), using each page's own title. If a page has no title, your message is used instead.
+A Telegram bot that saves the links you send it to your [Pinboard](https://pinboard.in/) account.
 
-### Uses
+Send it a message with one or more links. For each link, the bot:
 
-    Nodejs v16.13.1
+1. looks up the page's title
+2. removes tracking parameters, such as `utm_source`
+3. adds tags based on your rules
+4. saves it to Pinboard and replies
 
-### Installation
+| Reply | Meaning |
+|---|---|
+| `Added: How Node streams work ✅` | Saved with the page's title |
+| `Added: https://example.org/file.pdf ✅` | Saved, but no title was found, so your message is used as the title |
+| `Failed ❌` | Not saved. The reason is in the app's logs |
+| `No URL found in text` | The message had no link |
 
-   1. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and copy its token. Get your [Pinboard API token](https://pinboard.in/settings/password).
-   
-   2. Create a `.env` file by referencing `.env.sample` file and paste in your keys.
-   
-   3. Install all the dependencies
-   
-   
-    npm i
-    
-### Development
+To save a tweet, share it to the bot. Its title will be the author and the tweet's text.
 
-Create a new `rules.json` based on `rules.sample.json`. 
+Only you can use the bot. Anyone else gets a link to this repo.
 
-    cp rules.sample.json rules.json
-    
-Add rules based on your needs. Once that is done, you can start the app.
+## Setup
 
+You need Node.js 16 or later, a Pinboard account and a Telegram account with a username.
 
-To develop the app locally,
+1. Clone the repo and install the dependencies:
 
-    npm run dev  
-    
-To run the app as application without wanting to reload any dev changes,
+   ```sh
+   git clone https://github.com/sridharrajs/pin-tweet.git
+   cd pin-tweet
+   npm install
+   ```
 
-    npm run start    
+2. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and copy its token.
 
-### Deployment
+3. Create your settings files:
 
-If you want to deploy using [`pm2`](https://pm2.keymetrics.io/),
+   ```sh
+   cp .env.sample .env
+   cp rules.sample.json rules.json
+   ```
 
-    npm run deploy
+4. Fill in `.env`:
 
-If you want to deploy using any other node process managers, please modify the `deploy` script.
+   | Setting | Value |
+   |---|---|
+   | `PINBOARD_API_TOKEN` | Your API token from [Pinboard's password page](https://pinboard.in/settings/password) |
+   | `TELEGRAM_BOT_TOKEN` | The token from @BotFather |
+   | `TELEGRAM_USER_NAME` | Your Telegram username, without the `@` and with the same capitals |
 
-#### Certificate errors
+5. Start the bot:
+
+   ```sh
+   npm start
+   ```
+
+## Rules
+
+`rules.json` controls tags and link clean-up. Restart the bot after changing it.
+
+```json
+{
+  "trackers": ["utm_source", "ref"],
+  "text": {
+    "javascript": "js",
+    "youtube.com": "video"
+  }
+}
+```
+
+- **`trackers`**: parameters to remove from links before saving.
+- **`text`**: the text to look for, and the tag to add when it's in the title or link. Capitals don't matter. The text is a regular expression, so `.` matches any character.
+
+## Development
+
+```sh
+npm run dev    # restarts when the code changes
+npm test       # runs the tests
+```
+
+`npm run dev` uses the accounts in your `.env`, so links you send are really saved. The tests don't need `.env` or `rules.json`, and don't contact Pinboard or Telegram.
+
+`docs/` has a sample Telegram message and a Postman collection for the Pinboard API.
+
+## Deployment
+
+With [pm2](https://pm2.keymetrics.io/) installed on the server:
+
+```sh
+npm run deploy
+```
+
+To use another process manager, have it run `node index.js` from the repo folder.
+
+### Certificate errors
 
 If requests fail with `unable to get local issuer certificate`, Node doesn't trust the certificate it was sent. Node uses its own built-in list of CA certificates, so update Node first. If that doesn't help, for example behind a company proxy, point Node at the missing CA certificate when you start the app:
 
-    NODE_EXTRA_CA_CERTS=/path/to/ca.pem npm run deploy
+```sh
+NODE_EXTRA_CA_CERTS=/path/to/ca.pem npm run deploy
+```
 
 Node reads this setting at startup, so it has no effect in `.env`. Don't turn certificate checks off with `NODE_TLS_REJECT_UNAUTHORIZED`.
 
-## Others
-
-You can check `docs/` for the exploring the pinboard API (for bookmarking + unbookmarking) and sample json response from services that this app uses.
-
-
-### License
+## License
 
 MIT
