@@ -75,11 +75,15 @@ You need Node.js 26 or later, a Pinboard account and a Telegram account with a u
 ## Development
 
 ```sh
-npm run dev    # restarts when the code changes
-npm test       # runs the tests
+npm run dev       # restarts when the code changes
+npm test          # runs the tests
+npm run lint      # checks for mistakes and formatting
+npm run lint:fix  # fixes what it can
 ```
 
 `npm run dev` uses the accounts in your `.env`, so links you send are really saved. The tests don't need `.env` or `rules.json`, and don't contact Pinboard or Telegram.
+
+GitHub runs the lint and tests on every pull request.
 
 `docs/` has a sample Telegram message and a Postman collection for the Pinboard API.
 

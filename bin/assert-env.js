@@ -1,26 +1,22 @@
 'use strict';
 
 const chalk = require('chalk');
-const fs = require('fs');
+const fs = require('node:fs');
 
 const ATTRIBUTES = {
   pinboard: ['PINBOARD_API_TOKEN'],
-  telegram: [
-    'TELEGRAM_BOT_TOKEN',
-    'TELEGRAM_USER_NAME'
-  ]
+  telegram: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_USER_NAME'],
 };
 
 function assertTokens(services) {
-  const requiredAttributes = services.flatMap(service => ATTRIBUTES[service]);
+  const requiredAttributes = services.flatMap((service) => ATTRIBUTES[service]);
 
-  for (let attribute of requiredAttributes) {
+  for (const attribute of requiredAttributes) {
     if (!process.env[attribute]) {
       console.log(`Please set value for ${chalk.red(attribute)}`);
       process.exit(0);
     }
   }
-
 }
 
 function assertRule() {
@@ -47,5 +43,5 @@ module.exports = {
   assertAll,
   assertEnv,
   assertTokens,
-  assertRule
+  assertRule,
 };
