@@ -34,6 +34,7 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 - `bin/assert-env.js`: startup checks for `.env`, `rules.json` and required variables
 - `service/pinboard-service.js`: `addUrl()`, the single path for saving a link
 - `service/tagging-service.js`: works out tags from the rules
+- `service/title-service.js`: `fetchTitle()` gets the page title used for a bookmark. Tweets go through X's embed service. Returns an empty string instead of failing
 - `service/telegram-bot-service.js`: handles messages. Only `TELEGRAM_USER_NAME` can use the bot
 - `utils/`: URL cleaning. Import from `utils`, not the individual files
 - `docs/`: sample API payloads and a Pinboard Postman collection
@@ -51,6 +52,7 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 - `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. `jest.mock('../utils')` still loads the real module, so it does not avoid this.
 - `testEnv.js` sets the fake environment for Jest. Add variables there when a test needs them.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.
+- `cheerio` is pinned because newer versions need Node 20.
 
 ## Conventions
 

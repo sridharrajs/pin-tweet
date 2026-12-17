@@ -1,6 +1,6 @@
 # Pin-tweet
 
-A Telegram bot that saves the links you send it to your [Pinboard account](https://pinboard.in/).
+A Telegram bot that saves the links you send it to your [Pinboard account](https://pinboard.in/), using each page's own title. If a page has no title, your message is used instead.
 
 ### Uses
 
