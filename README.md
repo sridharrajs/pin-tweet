@@ -22,7 +22,7 @@ Only you can use the bot. Anyone else gets a link to this repo.
 
 ## Setup
 
-You need Node.js 16 or later, a Pinboard account and a Telegram account with a username.
+You need Node.js 26 or later, a Pinboard account and a Telegram account with a username.
 
 1. Clone the repo and install the dependencies:
 
@@ -85,7 +85,7 @@ npm test       # runs the tests
 
 ## Deployment
 
-With [pm2](https://pm2.keymetrics.io/) installed on the server:
+With Node.js 26 or later and [pm2](https://pm2.keymetrics.io/) installed on the server:
 
 ```sh
 npm run deploy

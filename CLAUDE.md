@@ -24,7 +24,7 @@ npm start                             # plain node
 npm run deploy                        # starts the app under pm2
 ```
 
-There is no linter, build step or CI. `package.json` targets Node 16.
+There is no linter, build step or CI. The app needs Node 26 or later; `.nvmrc` sets it for nvm.
 
 `npm start` and `npm run dev` act on real accounts: they save to Pinboard and reply on Telegram. Don't run them to check a change; write a test with the network calls mocked.
 
@@ -52,7 +52,6 @@ There is no linter, build step or CI. `package.json` targets Node 16.
 - `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. Jest is configured to load `rules.sample.json` instead, so changing the sample can break tests.
 - `testEnv.js` sets the fake environment for Jest. Add variables there when a test needs them.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.
-- `cheerio` is pinned because newer versions need Node 20.
 
 ## Workflow
 
