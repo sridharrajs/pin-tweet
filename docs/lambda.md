@@ -202,7 +202,7 @@ gh variable set LAMBDA_FUNCTION_NAME --body pin-tweet
 
 GitHub never shows a secret's value again, not even to you. `gh secret list` shows which ones are set; the first deploy shows whether they're right.
 
-Your rules live in the `RULES_JSON` secret, not in the repo. To change them, update the secret, then run the workflow from **Actions → Deploy → Run workflow**.
+Your tag rules live in the `RULES_JSON` secret, not in the repo. To change them, update the secret, then run the workflow from **Actions → Deploy → Run workflow**. The trackers to remove from links are in `trackers.json` in the repo, so changing those is a pull request, and merging it deploys it.
 
 The bot's own settings, such as the tokens, stay in the function's environment variables. The workflow doesn't touch them.
 

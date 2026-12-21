@@ -38,19 +38,20 @@ Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/
 - `index.js`: entry point for polling. Checks config, then starts polling Telegram
 - `lambda.js`: entry point for Lambda. Checks the webhook secret, then passes the update on. Always returns 200 once the update is handled, because Telegram resends updates that get an error
 - `bin/assert-env.js`: startup checks for `.env`, `rules.json` and required variables
-- `bin/package-lambda.sh`: builds the Lambda zip with `rules.json` and production dependencies
+- `bin/package-lambda.sh`: builds the Lambda zip with `rules.json`, `trackers.json` and production dependencies
 - `bin/check-lambda-package.sh`: loads `lambda.js` from the zip with fake settings and expects a `401`. The tests mock `node-telegram-bot-api` and `axios`, so this is what catches a dependency upgrade that breaks startup
 - `service/pinboard-service.js`: `addUrl()`, the single path for saving a link
 - `service/tagging-service.js`: works out tags from the rules
 - `service/title-service.js`: `fetchTitle()` gets the page title used for a bookmark. Tweets go through X's embed service. Returns an empty string instead of failing
 - `service/telegram-bot-service.js`: handles messages. `handleMessage()` is shared by polling (`listen()`) and the webhook (`handleUpdate()`), and resolves only once every reply is sent, because Lambda freezes after returning. Only `TELEGRAM_USER_NAME` can use the bot
-- `utils/`: URL cleaning. Import from `utils`, not the individual files
+- `utils/`: URL cleaning with the rules in `trackers.json`. Import from `utils`, not the individual files
 - `docs/`: `lambda.md` (setting up and deploying on Lambda), sample API payloads and a Pinboard Postman collection. Keep `lambda.md` in step with `lambda.js`, the `bin/` Lambda scripts and `deploy.yml`
 
 ## Configuration
 
 - `.env` holds credentials and `rules.json` holds personal rules. Both are gitignored; never commit them. Update `.env.sample` or `rules.sample.json` when adding a setting.
-- `rules.json` has two keys: `trackers` (query parameters to strip from URLs) and `text` (pattern to tag). Patterns are case-insensitive **regular expressions** matched against the title and URL, so `.` matches any character.
+- `rules.json` holds `text` (pattern to tag). Patterns are case-insensitive **regular expressions** matched against the title and URL, so `.` matches any character. An old `trackers` list in it is still honoured.
+- `trackers.json` is committed: tracker names aren't personal, and a PR is how the list gets updated. `always` lists parameters removed from every link; `when` removes `remove` only from links with a parameter matching `present`, for names that are trackers on one site but meaningful elsewhere, such as Substack's `r`. Each entry is a case-insensitive regex for the **whole** parameter name. Add a test in `utils/url-utils.test.js` with a real URL when adding a tracker.
 - New required variables also go in `ATTRIBUTES` in `bin/assert-env.js`.
 - On Lambda, `rules.json` is built into the package. The Deploy workflow writes it from the `RULES_JSON` secret, so changing `rules.sample.json` or a local `rules.json` doesn't change production.
 - `raw/` is where the owner drops screenshots and notes for the AI to look at. Everything in it except `.gitkeep` is gitignored. Screenshots can show account details: never commit them or copy them elsewhere.
@@ -62,7 +63,7 @@ Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/
 - Lambda doesn't read `.env`; its settings are the function's environment variables. `lambda.js` throws at startup instead of calling `process.exit`.
 - AWS CLI calls on the function, such as `update-function-code`, print its environment variables, tokens included. In workflows, always limit the output with `--query`, because the logs of a public repo are public.
 - A bot can't poll while it has a webhook set (Telegram answers `409 Conflict`), so local runs need a separate test bot.
-- `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. Jest is configured to load `rules.sample.json` instead, so changing the sample can break tests.
+- `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. Jest is configured to load `rules.sample.json` instead, so changing the sample can break tests. `trackers.json` isn't mapped: the tests use the real list.
 - `package-lock.json` is committed. Use `npm install <package>` to add or update a dependency, and commit the lock file with `package.json`. CI and `npm run package:lambda` use `npm ci`, which fails if the two don't match.
 - `testEnv.js` sets the fake environment for Jest. Add variables there when a test needs them.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.
