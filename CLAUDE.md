@@ -11,7 +11,7 @@ There is no database. **Only tell the owner a link was saved once Pinboard has c
 ## Commands
 
 ```sh
-npm install
+npm ci                                # installs the exact versions in package-lock.json
 cp rules.sample.json rules.json       # required to run the app, not for tests
 cp .env.sample .env                   # required to run the app, not for tests
 
@@ -59,6 +59,7 @@ Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/
 - Lambda doesn't read `.env`; its settings are the function's environment variables. `lambda.js` throws at startup instead of calling `process.exit`.
 - A bot can't poll while it has a webhook set (Telegram answers `409 Conflict`), so local runs need a separate test bot.
 - `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. Jest is configured to load `rules.sample.json` instead, so changing the sample can break tests.
+- `package-lock.json` is committed. Use `npm install <package>` to add or update a dependency, and commit the lock file with `package.json`. CI and `npm run package:lambda` use `npm ci`, which fails if the two don't match.
 - `testEnv.js` sets the fake environment for Jest. Add variables there when a test needs them.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.
 
