@@ -43,7 +43,7 @@ Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/
 - `service/title-service.js`: `fetchTitle()` gets the page title used for a bookmark. Tweets go through X's embed service. Returns an empty string instead of failing
 - `service/telegram-bot-service.js`: handles messages. `handleMessage()` is shared by polling (`listen()`) and the webhook (`handleUpdate()`), and resolves only once every reply is sent, because Lambda freezes after returning. Only `TELEGRAM_USER_NAME` can use the bot
 - `utils/`: URL cleaning. Import from `utils`, not the individual files
-- `docs/`: sample API payloads and a Pinboard Postman collection
+- `docs/`: `lambda.md` (setting up and deploying on Lambda), sample API payloads and a Pinboard Postman collection. Keep `lambda.md` in step with `lambda.js` and `bin/package-lambda.sh`
 
 ## Configuration
 
