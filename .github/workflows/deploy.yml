@@ -1,0 +1,76 @@
+name: Deploy
+
+# Deploys the bot to AWS Lambda after every push to master.
+# Setup: docs/lambda.md#deploying-from-github
+
+on:
+  push:
+    branches: [master]
+  # to redeploy without a code change, such as after changing the RULES_JSON secret
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # lets the run sign in to AWS with the role in AWS_DEPLOY_ROLE_ARN, without stored keys
+  id-token: write
+
+# one deploy at a time, in order
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # skipped in forks and until the repo variables are set
+    if: github.ref == 'refs/heads/master' && vars.LAMBDA_FUNCTION_NAME != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FUNCTION_NAME: ${{ vars.LAMBDA_FUNCTION_NAME }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+      - name: Write rules.json
+        env:
+          RULES_JSON: ${{ secrets.RULES_JSON }}
+        run: |
+          printf '%s' "$RULES_JSON" > rules.json
+          node -e "JSON.parse(require('node:fs').readFileSync('rules.json', 'utf8'))" 2>/dev/null || {
+            echo 'The RULES_JSON secret is missing or is not valid JSON' >&2
+            exit 1
+          }
+
+      - run: npm run package:lambda
+      - run: npm run check:lambda
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # update-function-code prints the function's settings, environment variables included,
+      # so print only the status: the logs of a public repo are public
+      - name: Upload to Lambda
+        run: |
+          aws lambda update-function-code --function-name "$FUNCTION_NAME" \
+            --zip-file fileb://pin-tweet.zip --query LastUpdateStatus --output text
+          aws lambda wait function-updated --function-name "$FUNCTION_NAME"
+
+      - name: Check the deployed function
+        run: |
+          url=$(aws lambda get-function-url-config --function-name "$FUNCTION_NAME" --query FunctionUrl --output text)
+          echo "::add-mask::$url"
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url")
+          if [ "$status" != 401 ]; then
+            echo "Expected 401 from the function for a request without the secret, got $status." >&2
+            echo 'The bot may be down: check its CloudWatch logs, and revert the change on master to redeploy the last one.' >&2
+            exit 1
+          fi
+          echo 'The function is up and refuses requests without the secret'

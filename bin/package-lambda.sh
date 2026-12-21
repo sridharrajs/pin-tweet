@@ -17,7 +17,7 @@ cd build
 npm ci --omit=dev --no-audit --no-fund --silent
 # npm leaves empty folders for the dev dependencies in the lock file
 find node_modules -type d -empty -delete
-zip -qr ../pin-tweet.zip . -x '*.test.js' 'bin/package-lambda.sh'
+zip -qr ../pin-tweet.zip . -x '*.test.js' 'bin/*.sh'
 cd ..
 rm -rf build
 

@@ -34,7 +34,8 @@
     "deploy": "pm2 start index.js --name=pin-tweet",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
-    "package:lambda": "sh bin/package-lambda.sh"
+    "package:lambda": "sh bin/package-lambda.sh",
+    "check:lambda": "sh bin/check-lambda-package.sh"
   },
   "repository": {
     "type": "git",

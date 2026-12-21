@@ -13,7 +13,7 @@ Send it a message with one or more links. For each link, the bot:
 |---|---|
 | `Added: How Node streams work ✅` | Saved with the page's title |
 | `Added: https://example.org/file.pdf ✅` | Saved, but no title was found, so your message is used as the title |
-| `Failed ❌` | Not saved. The reason is in the app's logs |
+| `Failed ❌` | Not saved. The reason is in the logs: the terminal or pm2 on a server, CloudWatch on Lambda |
 | `No URL found in text` | The message had no link |
 
 To save a tweet, share it to the bot. Its title will be the author and the tweet's text.
@@ -23,6 +23,8 @@ Only you can use the bot. Anyone else gets a link to this repo.
 ## Setup
 
 You need Node.js 26 or later, a Pinboard account and a Telegram account with a username.
+
+These steps run the bot on your computer or a server. To run it on AWS Lambda, do steps 1 to 3, then follow [docs/lambda.md](docs/lambda.md). Lambda doesn't use `.env`.
 
 1. Clone the repo and install the dependencies:
 
@@ -57,7 +59,9 @@ You need Node.js 26 or later, a Pinboard account and a Telegram account with a u
 
 ## Rules
 
-`rules.json` controls tags and link clean-up. Restart the bot after changing it.
+`rules.json` controls tags and link clean-up. After changing it, restart the bot.
+
+On Lambda, the rules are built into the package, so editing `rules.json` doesn't change the running bot. Update the `RULES_JSON` secret and [run the Deploy workflow](docs/lambda.md#deploying-from-github), or rebuild and upload the package by hand.
 
 ```json
 {
@@ -79,13 +83,16 @@ npm run dev       # restarts when the code changes
 npm test          # runs the tests
 npm run lint      # checks for mistakes and formatting
 npm run lint:fix  # fixes what it can
+
+npm run package:lambda  # builds pin-tweet.zip for Lambda
+npm run check:lambda    # checks that the zip starts, without contacting anything
 ```
 
 `npm run dev` uses the accounts in your `.env`, so links you send are really saved. The tests don't need `.env` or `rules.json`, and don't contact Pinboard or Telegram.
 
 Running locally asks Telegram for new messages (polling). Telegram won't do that for a bot that has a webhook set, so if your bot runs on Lambda, create a second bot with @BotFather for local use and put its token in `.env`. Otherwise polling fails with `409 Conflict`.
 
-GitHub runs the lint and tests on every pull request.
+GitHub runs the lint and tests on every pull request. Once [deploying from GitHub](docs/lambda.md#deploying-from-github) is set up, every merge to `master` also goes to Lambda straight away, so a merged pull request, Dependabot's included, is live a few minutes later.
 
 `docs/` has the [Lambda guide](docs/lambda.md), a sample Telegram message and a Postman collection for the Pinboard API.
 
@@ -105,7 +112,7 @@ To use another process manager, have it run `node index.js` from the repo folder
 
 ### On AWS Lambda
 
-Telegram sends each message to a Lambda function, which only runs when a message arrives. See [docs/lambda.md](docs/lambda.md) for creating the function, connecting Telegram and deploying changes.
+Telegram sends each message to a Lambda function, which only runs when a message arrives. See [docs/lambda.md](docs/lambda.md) for creating the function, connecting Telegram, and deploying every push to `master` from GitHub.
 
 ### Certificate errors
 
