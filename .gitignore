@@ -2,9 +2,10 @@
 node_modules
 package-lock.json
 
-# IDE
+# OS/IDE
 .vscode
 .idea
+.DS_Store
 
 # Credentials
 .env
@@ -15,3 +16,7 @@ rules.json
 # Lambda package
 build
 pin-tweet.zip
+
+# meta for pair programming: screenshots and notes shared with the AI
+raw/*
+!raw/.gitkeep
