@@ -52,6 +52,7 @@ Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/
 - `.env` holds credentials and `rules.json` holds personal rules. Both are gitignored; never commit them. Update `.env.sample` or `rules.sample.json` when adding a setting.
 - `rules.json` has two keys: `trackers` (query parameters to strip from URLs) and `text` (pattern to tag). Patterns are case-insensitive **regular expressions** matched against the title and URL, so `.` matches any character.
 - New required variables also go in `ATTRIBUTES` in `bin/assert-env.js`.
+- On Lambda, `rules.json` is built into the package. The Deploy workflow writes it from the `RULES_JSON` secret, so changing `rules.sample.json` or a local `rules.json` doesn't change production.
 - `raw/` is where the owner drops screenshots and notes for the AI to look at. Everything in it except `.gitkeep` is gitignored. Screenshots can show account details: never commit them or copy them elsewhere.
 
 ## Things to know

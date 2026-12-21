@@ -12,7 +12,10 @@ The package includes your `rules.json`, so create that first:
 
 ```sh
 npm run package:lambda   # creates pin-tweet.zip
+npm run check:lambda     # checks that it starts, without contacting anything
 ```
+
+You upload this first package by hand. After that, [GitHub can deploy](#deploying-from-github) every change for you.
 
 ## 2. Create the function
 
@@ -129,6 +132,7 @@ Once per AWS account, in **IAM → Identity providers → Add provider**:
 | Provider type | OpenID Connect |
 | Provider URL | `https://token.actions.githubusercontent.com` |
 | Audience | `sts.amazonaws.com` |
+| Configure trusted identity propagation | Unticked. It's for staff sign-in services such as Okta, and the template it fills in doesn't fit GitHub |
 
 ### 2. Create the deploy role
 
@@ -157,7 +161,7 @@ In **IAM → Roles → Create role**, choose **Custom trust policy** and paste t
 
 The `sub` line is what limits the role to `master`. Branches and pull requests can't use it.
 
-Skip adding permissions, name the role, for example `pin-tweet-deploy`, and create it. Then open it, choose **Add permissions → Create inline policy → JSON**, and paste this, with your region and account ID:
+On the **Add permissions** step, choose **Create inline policy**, switch to JSON, and paste this, with your region and account ID. If your console doesn't offer it there, create the role first, then open it and choose **Add permissions → Create inline policy**.
 
 ```json
 {
@@ -172,7 +176,9 @@ Skip adding permissions, name the role, for example `pin-tweet-deploy`, and crea
 }
 ```
 
-These let the workflow upload the code, wait for the update to finish and find the function URL. They don't allow reading or changing the environment variables.
+These let the workflow upload the code, wait for the update to finish and find the function URL. They don't allow reading or changing the environment variables. Don't tick any of the managed policies listed on that step, such as `AdministratorAccess`: the role only needs these three actions.
+
+Leave the permissions boundary off, name the role, for example `pin-tweet-deploy`, and create it. On the review page, check that the trust policy shows your `sub` line.
 
 ### 3. Add the settings to GitHub
 
@@ -184,6 +190,17 @@ In the repo's **Settings → Secrets and variables → Actions**:
 | `RULES_JSON` | Secret | The whole of your `rules.json` |
 | `AWS_REGION` | Variable | The function's region, such as `ap-south-1` |
 | `LAMBDA_FUNCTION_NAME` | Variable | `pin-tweet` |
+
+Or with the [GitHub CLI](https://cli.github.com/), from the repo folder:
+
+```sh
+gh secret set AWS_DEPLOY_ROLE_ARN --body "arn:aws:iam::ACCOUNT_ID:role/pin-tweet-deploy"
+gh secret set RULES_JSON < rules.json
+gh variable set AWS_REGION --body REGION
+gh variable set LAMBDA_FUNCTION_NAME --body pin-tweet
+```
+
+GitHub never shows a secret's value again, not even to you. `gh secret list` shows which ones are set; the first deploy shows whether they're right.
 
 Your rules live in the `RULES_JSON` secret, not in the repo. To change them, update the secret, then run the workflow from **Actions → Deploy → Run workflow**.
 
