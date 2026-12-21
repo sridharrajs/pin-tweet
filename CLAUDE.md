@@ -26,9 +26,10 @@ npm run dev                           # nodemon
 npm start                             # plain node
 npm run deploy                        # starts the app under pm2
 npm run package:lambda                # builds pin-tweet.zip for Lambda
+npm run check:lambda                  # checks the zip starts, with fake settings and no network
 ```
 
-Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/workflows/checks.yml`) runs both on every PR. There is no build step. The app needs Node 26 or later; `.nvmrc` sets it for nvm.
+Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/workflows/checks.yml`) runs both on every PR. `.github/workflows/deploy.yml` deploys every push to `master` to Lambda, so merging a PR puts it in production. There is no build step. The app needs Node 26 or later; `.nvmrc` sets it for nvm.
 
 `npm start` and `npm run dev` act on real accounts: they save to Pinboard and reply on Telegram. Don't run them to check a change; write a test with the network calls mocked.
 
@@ -38,12 +39,13 @@ Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/
 - `lambda.js`: entry point for Lambda. Checks the webhook secret, then passes the update on. Always returns 200 once the update is handled, because Telegram resends updates that get an error
 - `bin/assert-env.js`: startup checks for `.env`, `rules.json` and required variables
 - `bin/package-lambda.sh`: builds the Lambda zip with `rules.json` and production dependencies
+- `bin/check-lambda-package.sh`: loads `lambda.js` from the zip with fake settings and expects a `401`. The tests mock `node-telegram-bot-api` and `axios`, so this is what catches a dependency upgrade that breaks startup
 - `service/pinboard-service.js`: `addUrl()`, the single path for saving a link
 - `service/tagging-service.js`: works out tags from the rules
 - `service/title-service.js`: `fetchTitle()` gets the page title used for a bookmark. Tweets go through X's embed service. Returns an empty string instead of failing
 - `service/telegram-bot-service.js`: handles messages. `handleMessage()` is shared by polling (`listen()`) and the webhook (`handleUpdate()`), and resolves only once every reply is sent, because Lambda freezes after returning. Only `TELEGRAM_USER_NAME` can use the bot
 - `utils/`: URL cleaning. Import from `utils`, not the individual files
-- `docs/`: `lambda.md` (setting up and deploying on Lambda), sample API payloads and a Pinboard Postman collection. Keep `lambda.md` in step with `lambda.js` and `bin/package-lambda.sh`
+- `docs/`: `lambda.md` (setting up and deploying on Lambda), sample API payloads and a Pinboard Postman collection. Keep `lambda.md` in step with `lambda.js`, the `bin/` Lambda scripts and `deploy.yml`
 
 ## Configuration
 
@@ -57,6 +59,7 @@ Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/
 - Services read `process.env` when they are first required, so `dotenv` must be loaded before them. Keep the require order in `index.js`.
 - Requiring `telegram-bot-service.js` creates the bot but doesn't poll; `listen()` starts polling. Still mock `node-telegram-bot-api` in tests.
 - Lambda doesn't read `.env`; its settings are the function's environment variables. `lambda.js` throws at startup instead of calling `process.exit`.
+- AWS CLI calls on the function, such as `update-function-code`, print its environment variables, tokens included. In workflows, always limit the output with `--query`, because the logs of a public repo are public.
 - A bot can't poll while it has a webhook set (Telegram answers `409 Conflict`), so local runs need a separate test bot.
 - `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. Jest is configured to load `rules.sample.json` instead, so changing the sample can break tests.
 - `package-lock.json` is committed. Use `npm install <package>` to add or update a dependency, and commit the lock file with `package.json`. CI and `npm run package:lambda` use `npm ci`, which fails if the two don't match.

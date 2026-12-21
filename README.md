@@ -105,7 +105,7 @@ To use another process manager, have it run `node index.js` from the repo folder
 
 ### On AWS Lambda
 
-Telegram sends each message to a Lambda function, which only runs when a message arrives. See [docs/lambda.md](docs/lambda.md) for creating the function, connecting Telegram and deploying changes.
+Telegram sends each message to a Lambda function, which only runs when a message arrives. See [docs/lambda.md](docs/lambda.md) for creating the function, connecting Telegram, and deploying every push to `master` from GitHub.
 
 ### Certificate errors
 
