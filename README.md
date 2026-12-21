@@ -29,7 +29,7 @@ You need Node.js 26 or later, a Pinboard account and a Telegram account with a u
    ```sh
    git clone https://github.com/sridharrajs/pin-tweet.git
    cd pin-tweet
-   npm install
+   npm ci
    ```
 
 2. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and copy its token.

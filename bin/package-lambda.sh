@@ -11,11 +11,10 @@ fi
 
 rm -rf build pin-tweet.zip
 mkdir build
-cp -R lambda.js package.json rules.json bin service utils build/
-[ -f package-lock.json ] && cp package-lock.json build/
+cp -R lambda.js package.json package-lock.json rules.json bin service utils build/
 
 cd build
-npm install --omit=dev --no-audit --no-fund --silent
+npm ci --omit=dev --no-audit --no-fund --silent
 # npm leaves empty folders for the dev dependencies in the lock file
 find node_modules -type d -empty -delete
 zip -qr ../pin-tweet.zip . -x '*.test.js' 'bin/package-lambda.sh'
