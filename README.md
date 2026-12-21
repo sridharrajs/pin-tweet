@@ -76,7 +76,14 @@ Your own tag rules. They're personal, so the file is gitignored.
 
 **`text`** maps the text to look for to the tag to add when it's in the title or link. Capitals don't matter. The text is a regular expression, so `.` matches any character.
 
-On Lambda, `rules.json` comes from the `RULES_JSON` secret. To change it, update the secret and [run the Deploy workflow](docs/lambda.md#deploying-from-github), or rebuild and upload the package by hand.
+On Lambda, `rules.json` comes from the `RULES_JSON` secret. To change it, edit your local `rules.json`, then replace the secret with it and deploy:
+
+```sh
+gh secret set RULES_JSON < rules.json
+gh workflow run deploy.yml
+```
+
+GitHub can't show the secret back, so your local `rules.json` is the only readable copy: keep it. See [Changing your tag rules](docs/lambda.md#changing-your-tag-rules) for more, or rebuild and upload the package by hand if you don't deploy from GitHub.
 
 ### Link clean-up: `trackers.json`
 
