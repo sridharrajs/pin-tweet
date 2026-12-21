@@ -1,10 +1,11 @@
-const mockBot = { on: jest.fn(), sendMessage: jest.fn() };
+const mockBot = { on: jest.fn(), sendMessage: jest.fn(), startPolling: jest.fn() };
 
 jest.mock('node-telegram-bot-api', () => jest.fn(() => mockBot));
 jest.mock('axios');
 jest.mock('./title-service');
 
 const { inspect } = require('node:util');
+const TelegramBot = require('node-telegram-bot-api');
 const axios = require('axios');
 const { fetchTitle } = require('./title-service');
 const telegramService = require('./telegram-bot-service');
@@ -20,9 +21,7 @@ const message = {
 };
 
 async function send(msg) {
-  const [, onMessage] = mockBot.on.mock.calls[0];
-  onMessage(msg);
-  await new Promise((resolve) => setImmediate(resolve));
+  await telegramService.handleMessage(msg);
   return mockBot.sendMessage.mock.calls;
 }
 
@@ -32,22 +31,25 @@ function replyTo(pinboardResponse, title = 'Example page') {
   return send(message);
 }
 
-describe('listen()', () => {
-  beforeAll(() => {
-    telegramService.listen();
-  });
+beforeEach(() => {
+  mockBot.sendMessage.mockReset().mockResolvedValue({});
+  axios.post.mockReset();
+  fetchTitle.mockReset();
+  jest.spyOn(console, 'log').mockImplementation(() => {});
+});
 
-  beforeEach(() => {
-    mockBot.sendMessage.mockClear();
-    axios.post.mockReset();
-    fetchTitle.mockReset();
-    jest.spyOn(console, 'log').mockImplementation(() => {});
-  });
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
-  afterEach(() => {
-    jest.restoreAllMocks();
+describe('on require', () => {
+  it('should not start polling', () => {
+    expect(TelegramBot).toHaveBeenCalledWith(process.env.TELEGRAM_BOT_TOKEN, { polling: false });
+    expect(mockBot.startPolling).not.toHaveBeenCalled();
   });
+});
 
+describe('handleMessage()', () => {
   it('should save the link with its page title and reply with it', async () => {
     expect(await replyTo({ result_code: 'done' })).toEqual([[2, 'Added: Example page ✅', { reply_to_message_id: 1 }]]);
     expect(fetchTitle).toHaveBeenCalledWith(text);
@@ -73,8 +75,11 @@ describe('listen()', () => {
     expect(axios.post).not.toHaveBeenCalled();
   });
 
-  it('should refuse a user who has no username', async () => {
-    await send({ ...message, from: {} });
+  it.each([
+    ['no username', {}],
+    ['no sender', undefined],
+  ])('should refuse a message with %s', async (_, from) => {
+    await send({ ...message, from });
     expect(axios.post).not.toHaveBeenCalled();
   });
 
@@ -91,8 +96,23 @@ describe('listen()', () => {
     axios.post.mockResolvedValue({ status: 200, data: { result_code: 'done' } });
     const { text: sampleText, entities } = sampleMessage;
     const replies = await send({ ...message, text: sampleText, entities });
-    expect(replies.map(([, reply]) => reply)).toEqual(sampleText.split('\n').map((url) => `Added: Title of ${url} ✅`));
+    expect(replies.map(([, reply]) => reply).sort()).toEqual(
+      sampleText
+        .split('\n')
+        .map((url) => `Added: Title of ${url} ✅`)
+        .sort(),
+    );
     expect(axios.post).toHaveBeenCalledTimes(3);
+  });
+
+  it('should only resolve once the reply is sent', async () => {
+    let sent = false;
+    mockBot.sendMessage.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      sent = true;
+    });
+    await replyTo({ result_code: 'done' });
+    expect(sent).toBe(true);
   });
 
   it('should reply failed and keep the Pinboard token out of the logs when the request fails', async () => {
@@ -105,5 +125,48 @@ describe('listen()', () => {
     const logs = inspect(console.log.mock.calls, { depth: null });
     expect(logs).toContain('Request failed with status code 401');
     expect(logs).not.toContain(process.env.PINBOARD_API_TOKEN);
+  });
+
+  it('should not say failed when the link was saved but the reply could not be sent', async () => {
+    mockBot.sendMessage.mockRejectedValueOnce(
+      Object.assign(new Error('ETELEGRAM: 400 Bad Request'), { url: process.env.TELEGRAM_BOT_TOKEN }),
+    );
+    await expect(replyTo({ result_code: 'done' })).resolves.toHaveLength(1);
+
+    const logs = inspect(console.log.mock.calls, { depth: null });
+    expect(logs).toContain('ETELEGRAM: 400 Bad Request');
+    expect(logs).not.toContain(process.env.TELEGRAM_BOT_TOKEN);
+  });
+});
+
+describe('handleUpdate()', () => {
+  it('should handle a new message', async () => {
+    fetchTitle.mockResolvedValueOnce('Example page');
+    axios.post.mockResolvedValueOnce({ status: 200, data: { result_code: 'done' } });
+    await telegramService.handleUpdate({ update_id: 9, message });
+    expect(mockBot.sendMessage).toHaveBeenCalledWith(2, 'Added: Example page ✅', { reply_to_message_id: 1 });
+  });
+
+  it('should ignore updates that are not new messages', async () => {
+    await telegramService.handleUpdate({ update_id: 9, edited_message: message });
+    expect(mockBot.sendMessage).not.toHaveBeenCalled();
+    expect(axios.post).not.toHaveBeenCalled();
+  });
+});
+
+describe('listen()', () => {
+  it('should handle messages and start polling', () => {
+    telegramService.listen();
+    expect(mockBot.on).toHaveBeenCalledWith('message', telegramService.handleMessage);
+    expect(mockBot.startPolling).toHaveBeenCalled();
+  });
+
+  it('should log polling errors without the whole error', () => {
+    telegramService.listen();
+    const [, onError] = mockBot.on.mock.calls.find(([name]) => name === 'polling_error');
+    onError(Object.assign(new Error('ETELEGRAM: 409 Conflict'), { url: process.env.TELEGRAM_BOT_TOKEN }));
+    const logs = inspect(console.log.mock.calls, { depth: null });
+    expect(logs).toContain('409 Conflict');
+    expect(logs).not.toContain(process.env.TELEGRAM_BOT_TOKEN);
   });
 });
