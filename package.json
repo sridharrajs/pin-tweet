@@ -29,11 +29,12 @@
   },
   "scripts": {
     "start": "node index.js",
-    "test": "jest **/**.test.js",
+    "test": "jest",
     "dev": "nodemon index.js",
     "deploy": "pm2 start index.js --name=pin-tweet",
     "lint": "biome check --error-on-warnings .",
-    "lint:fix": "biome check --write ."
+    "lint:fix": "biome check --write .",
+    "package:lambda": "sh bin/package-lambda.sh"
   },
   "repository": {
     "type": "git",

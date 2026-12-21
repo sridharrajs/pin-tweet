@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-A long-running Node.js process that runs a Telegram bot. The owner sends the bot a message with links in it, and the bot saves each link to [Pinboard](https://pinboard.in) and replies with the result.
+A Telegram bot. The owner sends the bot a message with links in it, and the bot saves each link to [Pinboard](https://pinboard.in) and replies with the result. It runs either as a long-running Node.js process that polls Telegram (`index.js`), or on AWS Lambda behind Telegram's webhook (`lambda.js`). Both share the same message handling.
 
 There is no database. **Only tell the owner a link was saved once Pinboard has confirmed it.**
 
@@ -25,6 +25,7 @@ npm run lint:fix                      # apply safe fixes and format
 npm run dev                           # nodemon
 npm start                             # plain node
 npm run deploy                        # starts the app under pm2
+npm run package:lambda                # builds pin-tweet.zip for Lambda
 ```
 
 Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/workflows/checks.yml`) runs both on every PR. There is no build step. The app needs Node 26 or later; `.nvmrc` sets it for nvm.
@@ -33,12 +34,14 @@ Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/
 
 ## Layout
 
-- `index.js`: entry point. Checks config, then starts the Telegram bot
+- `index.js`: entry point for polling. Checks config, then starts polling Telegram
+- `lambda.js`: entry point for Lambda. Checks the webhook secret, then passes the update on. Always returns 200 once the update is handled, because Telegram resends updates that get an error
 - `bin/assert-env.js`: startup checks for `.env`, `rules.json` and required variables
+- `bin/package-lambda.sh`: builds the Lambda zip with `rules.json` and production dependencies
 - `service/pinboard-service.js`: `addUrl()`, the single path for saving a link
 - `service/tagging-service.js`: works out tags from the rules
 - `service/title-service.js`: `fetchTitle()` gets the page title used for a bookmark. Tweets go through X's embed service. Returns an empty string instead of failing
-- `service/telegram-bot-service.js`: handles messages. Only `TELEGRAM_USER_NAME` can use the bot
+- `service/telegram-bot-service.js`: handles messages. `handleMessage()` is shared by polling (`listen()`) and the webhook (`handleUpdate()`), and resolves only once every reply is sent, because Lambda freezes after returning. Only `TELEGRAM_USER_NAME` can use the bot
 - `utils/`: URL cleaning. Import from `utils`, not the individual files
 - `docs/`: sample API payloads and a Pinboard Postman collection
 
@@ -51,7 +54,9 @@ Run `npm run lint` and `npm test` before every commit. GitHub Actions (`.github/
 ## Things to know
 
 - Services read `process.env` when they are first required, so `dotenv` must be loaded before them. Keep the require order in `index.js`.
-- Requiring `telegram-bot-service.js` starts polling Telegram immediately. Mock `node-telegram-bot-api` in tests.
+- Requiring `telegram-bot-service.js` creates the bot but doesn't poll; `listen()` starts polling. Still mock `node-telegram-bot-api` in tests.
+- Lambda doesn't read `.env`; its settings are the function's environment variables. `lambda.js` throws at startup instead of calling `process.exit`.
+- A bot can't poll while it has a webhook set (Telegram answers `409 Conflict`), so local runs need a separate test bot.
 - `tagging-service.js` and `utils/url-utils.js` load `rules.json` at require time. Jest is configured to load `rules.sample.json` instead, so changing the sample can break tests.
 - `testEnv.js` sets the fake environment for Jest. Add variables there when a test needs them.
 - The Pinboard token is sent in the query string. Don't log request URLs or whole Axios errors, which include it.

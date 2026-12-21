@@ -6,16 +6,18 @@ const fs = require('node:fs');
 const ATTRIBUTES = {
   pinboard: ['PINBOARD_API_TOKEN'],
   telegram: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_USER_NAME'],
+  webhook: ['TELEGRAM_WEBHOOK_SECRET'],
 };
 
-function assertTokens(services) {
-  const requiredAttributes = services.flatMap((service) => ATTRIBUTES[service]);
+function missingTokens(services) {
+  return services.flatMap((service) => ATTRIBUTES[service]).filter((attribute) => !process.env[attribute]);
+}
 
-  for (const attribute of requiredAttributes) {
-    if (!process.env[attribute]) {
-      console.log(`Please set value for ${chalk.red(attribute)}`);
-      process.exit(0);
-    }
+function assertTokens(services) {
+  const [missing] = missingTokens(services);
+  if (missing) {
+    console.log(`Please set value for ${chalk.red(missing)}`);
+    process.exit(0);
   }
 }
 
@@ -43,5 +45,6 @@ module.exports = {
   assertAll,
   assertEnv,
   assertTokens,
+  missingTokens,
   assertRule,
 };
