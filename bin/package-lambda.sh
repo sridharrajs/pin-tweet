@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds pin-tweet.zip for AWS Lambda: the app, rules.json and production dependencies only
+# Builds pin-tweet.zip for AWS Lambda: the app, rules.json, trackers.json and production dependencies only
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -11,7 +11,7 @@ fi
 
 rm -rf build pin-tweet.zip
 mkdir build
-cp -R lambda.js package.json package-lock.json rules.json bin service utils build/
+cp -R lambda.js package.json package-lock.json rules.json trackers.json bin service utils build/
 
 cd build
 npm ci --omit=dev --no-audit --no-fund --silent

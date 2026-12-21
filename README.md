@@ -59,13 +59,14 @@ These steps run the bot on your computer or a server. To run it on AWS Lambda, d
 
 ## Rules
 
-`rules.json` controls tags and link clean-up. After changing it, restart the bot.
+Two files control what the bot does with a link. After changing either, restart the bot, or on Lambda, deploy it again.
 
-On Lambda, the rules are built into the package, so editing `rules.json` doesn't change the running bot. Update the `RULES_JSON` secret and [run the Deploy workflow](docs/lambda.md#deploying-from-github), or rebuild and upload the package by hand.
+### Tags: `rules.json`
+
+Your own tag rules. They're personal, so the file is gitignored.
 
 ```json
 {
-  "trackers": ["utm_source", "ref"],
   "text": {
     "javascript": "js",
     "youtube.com": "video"
@@ -73,8 +74,34 @@ On Lambda, the rules are built into the package, so editing `rules.json` doesn't
 }
 ```
 
-- **`trackers`**: parameters to remove from links before saving.
-- **`text`**: the text to look for, and the tag to add when it's in the title or link. Capitals don't matter. The text is a regular expression, so `.` matches any character.
+**`text`** maps the text to look for to the tag to add when it's in the title or link. Capitals don't matter. The text is a regular expression, so `.` matches any character.
+
+On Lambda, `rules.json` comes from the `RULES_JSON` secret. To change it, edit your local `rules.json`, then replace the secret with it and deploy:
+
+```sh
+gh secret set RULES_JSON < rules.json
+gh workflow run deploy.yml
+```
+
+GitHub can't show the secret back, so your local `rules.json` is the only readable copy: keep it. See [Changing your tag rules](docs/lambda.md#changing-your-tag-rules) for more, or rebuild and upload the package by hand if you don't deploy from GitHub.
+
+### Link clean-up: `trackers.json`
+
+The tracking parameters to remove from links before saving, such as `utm_source`. They're the same for everyone, so this file is in the repo: to add one, open a pull request. Merging it deploys it.
+
+```json
+{
+  "always": ["utm_.*", "fbclid", "publication_id"],
+  "when": [{ "present": "publication_id", "remove": ["r", "post_id"] }]
+}
+```
+
+- **`always`**: parameters to remove from every link.
+- **`when`**: parameters to remove only from some links. `remove` applies when the link has a parameter matching `present`. This one is for Substack links: `r` is the reader's referral code, but other sites use `r` and `post_id` for other things.
+
+Each entry is a regular expression for the whole parameter name, and capitals don't matter. So `ref` doesn't match `preference`, and `utm_.*` matches every `utm_` parameter.
+
+A `trackers` list in `rules.json`, from before `trackers.json`, is still removed as well.
 
 ## Development
 

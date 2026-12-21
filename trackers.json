@@ -1,0 +1,25 @@
+{
+  "always": [
+    "utm_.*",
+    "cid",
+    "ref",
+    "fbclid",
+    "gclid",
+    "dclid",
+    "msclkid",
+    "igshid",
+    "mc_cid",
+    "mc_eid",
+    "_hsenc",
+    "_hsmi",
+    "publication_id",
+    "isFreemail",
+    "triedRedirect"
+  ],
+  "when": [
+    {
+      "present": "publication_id",
+      "remove": ["r", "post_id"]
+    }
+  ]
+}
